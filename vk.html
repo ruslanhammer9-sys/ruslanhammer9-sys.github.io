@@ -68,8 +68,8 @@
         .info-tile p { font-size: 12px; color: var(--text-muted); }
 
         /* Модули и практики */
-        .hero-img-wrap { position: relative; height: 155px; width: 100%; }
-        .hero-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .hero-img-wrap { position: relative; width: 100%; }
+        .hero-img { width: 100%; height: auto; display: block; }
         .hero-overlay {
             position: absolute; inset: 0;
             background: linear-gradient(transparent 35%, rgba(28, 20, 17, 0.8));
@@ -196,7 +196,7 @@ const CHAKRAS = [
     { id: 14, mod: "BODYWORK", title: "Глубокое заземление в наклоне стоя", desc: "Силовая телесная практика для сброса хронического напряжения в области таза и задней поверхности ног.", min: 6, mode: "STANDARD", img: "pose_forward_fold_massage_1", tech: "Девушка встаёт спиной вплотную к мужчине и уходит в глубокий наклон вперёд с прямыми ногами, расслабив спину и шею. Мужчина стоит вплотную позади в устойчивой стойке и сильными, глубокими движениями разминает её ягодичные мышцы 5–7 минут. Подъём плавный с присогнутыми коленями.", orig: "По телесной терапии В. Райха в области таза скапливается подавленный стресс; глубокая проработка даёт мгновенное заземление." },
     { id: 15, mod: "BODYWORK", title: "Глубокое заземление в позе ребёнка", desc: "Глубокое расслабление на коврике, где нижний партнёр отпускает вес, а ведущий прорабатывает зажимы.", min: 6, mode: "STANDARD", img: "pose_child_glute_massage", tech: "Девушка опускается на коврик в позу ребёнка (лоб на коврике, таз на пятках). Мужчина располагается позади и сильными, основательными движениями разминает её ягодичные мышцы и крестец 5–7 минут, помогая телу сбросить спазм.", orig: "В позе ребёнка не нужно тратить силы на баланс, что позволяет полностью отпустить контроль головы." },
     { id: 16, mod: "BODYWORK", title: "Звуковая медитация «ОМ»", desc: "Совместное звучание, создающее физическую вибрацию в грудной клетке и снимающее зажимы в горле.", min: 5, mode: "STANDARD", img: "pose_forehead_om", tech: "Сядьте лицом к лицу, мягко соприкоснитесь лбами и положите ладони друг другу на грудь или плечи. Сделайте вдох и на длинном выдохе в унисон тяните низкий звук «А-У-М», чувствуя вибрацию в груди. Повторите 7–10 раз, затем побудьте минуту в тишине.", orig: "В Нада-тантре низкое звучание стимулирует блуждающий нерв, замедляет пульс и гармонизирует пару." },
-       { id: 17, mod: "BODYWORK", title: "Ритуал омовения и массажа стоп и рук", desc: "Тихий ритуал заботы и почитания, возвращающий из суеты мыслей в живое тело.", min: 10, mode: "TWO_ROUNDS", img: "pose_foot_ritual_massage", tech: "Приготовьте тёплое масло и полотенце. Один партнёр удобно садится и закрывает глаза. Второй неспешно массирует его стопы (свод, пятку, каждый пальчик), а затем переходит к кистям рук, мягко разминая ладони и пальцы с полным вниманием. По сигналу таймера смена ролей.", orig: "В индийской традиции Пада-пуджа и аюрведе массаж стоп и ладоней глубоко заземляет и наполняет отношения нежностью без слов." }
+    { id: 17, mod: "BODYWORK", title: "Ритуал омовения и массажа стоп и рук", desc: "Тихий ритуал заботы и почитания, возвращающий из суеты мыслей в живое тело.", min: 10, mode: "TWO_ROUNDS", img: "pose_foot_ritual_massage", tech: "Приготовьте тёплое масло и полотенце. Один партнёр удобно садится и закрывает глаза. Второй неспешно массирует его стопы (свод, пятку, каждый пальчик), а затем переходит к кистям рук, мягко разминая ладони и пальцы с полным вниманием. По сигналу таймера смена ролей.", orig: "В индийской традиции Пада-пуджа и аюрведе массаж стоп и ладоней глубоко заземляет и наполняет отношения нежностью без слов." }
 ];
 
 let state = {
@@ -337,7 +337,7 @@ function render() {
                         <span class="badge-count">${p.min} мин</span>
                     </div>
                     <div class="card-body">
-                        <div style="font-weight: 700; font-size: 17px; margin-bottom: 6px;">${p.title}</div>
+                        <div style="border-radius: 20px; overflow: hidden; margin-bottom: 14px;">
                         <div style="font-size: 14px; color: var(--text-muted);">${p.desc}</div>
                     </div>
                 </div>
@@ -388,7 +388,7 @@ function render() {
                 <button class="back-btn" onclick="goHome()">←</button>
                 <div class="top-title">Карта 7 чакр</div>
             </div>
-            <div style="border-radius: 20px; overflow: hidden; height: 300px; margin-bottom: 14px;">
+            <div style="border-radius: 20px; overflow: hidden; margin-bottom: 14px;">
                 ${imgTag("chakra_map_woman", "hero-img", "Карта 7 чакр")}
             </div>
             <div class="chakra-chips">
@@ -419,7 +419,7 @@ function render() {
                 <button class="back-btn" onclick="goHome()">←</button>
                 <div class="top-title">О методе и истоках</div>
             </div>
-            <div style="border-radius: 20px; overflow: hidden; height: 210px; margin-bottom: 14px;">
+            <div style="border-radius: 20px; overflow: hidden; margin-bottom: 14px;">
                 ${imgTag("header_tantra_origins_1", "hero-img", "История тантры")}
             </div>
             <div class="card card-static">
@@ -455,7 +455,7 @@ function render() {
                 ${imgTag("ruslan_cert_tantra", "cert-img", "Сертификат тантры")}
                 ${imgTag("ruslan_cert_kundalini", "cert-img", "Сертификат кундалини")}
             </div>
-            <div style="background: var(--terracotta-soft); padding: 16px; border-radius: 18px; margin-top: 14px;">
+            <div style="border-radius: 20px; overflow: hidden; margin-bottom: 14px;">
                 <h3 style="margin-bottom: 8px;">Связаться со мной</h3>
                 <a href="whatsapp://send?phone=${CONTACTS.phoneRaw}" class="btn-wa">Написать в WhatsApp</a>
                 <button class="btn-copy" onclick="copyPhone()">Скопировать WhatsApp: ${CONTACTS.phoneDisplay}</button>
