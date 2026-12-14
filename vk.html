@@ -370,7 +370,7 @@ function render() {
                     <button class="btn-primary" onclick="toggleTimer()">
                         ${state.running ? "Пауза" : (state.finished ? "Повторить" : "Начать")}
                     </button>
-                    ${(state.secLeft < state.totalSec || state.finished) ? `<button class="btn-outline" onclick="resetTimer()">Сброс</button>` : ""}
+                    ${(state.secLeft <state.totalSec || state.finished) ? `<button class="btn-outline" onclick="resetTimer()">Сброс</button>` : ""}
                 </div>
             </div>
             <div class="tabs">
