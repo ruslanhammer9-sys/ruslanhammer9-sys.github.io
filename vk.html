@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Нить: парная йога и медитации</title>
+    <!-- Подключаем официальную библиотеку VK Bridge для работы внутри ВКонтакте -->
+    <script src="https://unpkg.com"></script>
+    <style>
+        :root {
+            --bg-cream: #FAF6F0;
+            --surface-white: #FFFFFF;
+            --sand-light: #F0E6D8;
+            --terracotta: #B85D43;
+            --terracotta-soft: #F5E3DD;
+            --text-dark: #2D221E;
+            --text-muted: #6E5D56;
+            --whatsapp: #25D366;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-cream);
+            color: var(--text-dark);
+            line-height: 1.5;
+            padding-bottom: 32px;
+        }
+        .app-container { max-width: 600px; margin: 0 auto; padding: 14px; }
+        
+        /* Шапка навигации */
+        .top-bar {
+            display: flex; align-items: center; gap: 12px;
+            padding: 10px 4px 16px; position: sticky; top: 0;
+            background: rgba(250, 246, 240, 0.95); backdrop-filter: blur(8px); z-index: 10;
+        }
+        .back-btn {
+            background: var(--sand-light); border: none; border-radius: 12px;
+            width: 38px; height: 38px; font-size: 18px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; color: var(--text-dark);
+        }
+        .top-title { font-size: 18px; font-weight: 700; }
+
+        /* Карточки */
+        .card {
+            background: var(--surface-white); border-radius: 18px;
+            overflow: hidden; box-shadow: 0 3px 12px rgba(45, 34, 30, 0.05);
+            margin-bottom: 14px; cursor: pointer; transition: transform 0.12s;
+        }
+        .card:active { transform: scale(0.99); }
+        .card-static { cursor: default; }
+        .card-static:active { transform: none; }
+        .card-body { padding: 16px; }
+
+        /* Карточка мастера */
+        .master-banner {
+            background: var(--terracotta-soft); border: 1px solid rgba(184, 93, 67, 0.25);
+            border-radius: 18px; padding: 14px; display: flex; align-items: center;
+            gap: 14px; margin-bottom: 14px; cursor: pointer;
+        }
+        .master-avatar { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+
+        /* Две кнопки справочников */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+        .info-tile {
+            background: var(--sand-light); border-radius: 16px; padding: 14px; cursor: pointer;
+        }
+        .info-tile h4 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+        .info-tile p { font-size: 12px; color: var(--text-muted); }
+
+        /* Модули и практики */
+        .hero-img-wrap { position: relative; height: 155px; width: 100%; }
+        .hero-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .hero-overlay {
+            position: absolute; inset: 0;
+            background: linear-gradient(transparent 35%, rgba(28, 20, 17, 0.8));
+            display: flex; flex-direction: column; justify-content: flex-end; padding: 14px;
+        }
+        .hero-title { color: #FFF; font-size: 18px; font-weight: 700; }
+        .badge-count {
+            position: absolute; top: 10px; right: 10px; background: rgba(45, 34, 30, 0.8);
+            color: #FFF; font-size: 11px; padding: 4px 10px; border-radius: 10px;
+        }
+
+        /* Умный вибро-таймер */
+        .timer-box {
+            background: var(--sand-light); border-radius: 20px; padding: 18px;
+            text-align: center; margin: 16px 0;
+        }
+        .timer-digits { font-size: 42px; font-weight: 800; margin: 6px 0; letter-spacing: 1px; }
+        .timer-hint { font-size: 13px; color: var(--text-muted); margin-bottom: 14px; }
+        .btn-primary {
+            background: var(--terracotta); color: #FFF; border: none; border-radius: 14px;
+            padding: 13px 24px; font-size: 15px; font-weight: 700; cursor: pointer;
+        }
+        .btn-outline {
+            background: transparent; color: var(--text-dark); border: 1px solid var(--terracotta);
+            border-radius: 14px; padding: 12px 20px; font-size: 14px; font-weight: 600; cursor: pointer;
+        }
+
+        /* Вкладки */
+        .tabs { display: flex; background: var(--sand-light); border-radius: 14px; padding: 4px; margin-bottom: 14px; }
+        .tab-btn {
+            flex: 1; border: none; background: transparent; padding: 10px;
+            border-radius: 11px; font-size: 13px; font-weight: 700; color: var(--text-muted); cursor: pointer;
+        }
+        .tab-btn.active { background: var(--surface-white); color: var(--terracotta); }
+
+        /* Чакры */
+        .chakra-chips { display: flex; overflow-x: auto; gap: 8px; padding-bottom: 10px; margin-bottom: 12px; }
+        .chakra-chip {
+            white-space: nowrap; padding: 8px 14px; border-radius: 14px; font-size: 13px;
+            font-weight: 600; border: 1.5px solid; cursor: pointer; background: var(--surface-white);
+        }
+
+        /* Кнопки связи */
+        .btn-wa {
+            display: block; width: 100%; background: var(--whatsapp); color: #FFF;
+            text-align: center; text-decoration: none; font-weight: 700; padding: 14px;
+            border-radius: 14px; margin-bottom: 10px; font-size: 15px;
+        }
+        .btn-copy {
+            display: block; width: 100%; background: var(--surface-white); color: var(--text-dark);
+            border: 1px solid var(--terracotta); font-weight: 600; padding: 13px;
+            border-radius: 14px; margin-bottom: 10px; font-size: 14px; cursor: pointer;
+        }
+        .cert-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+        .cert-img { width: 100%; height: 140px; object-fit: cover; border-radius: 12px; }
+        .text-pre { white-space: pre-line; font-size: 15px; line-height: 1.6; }
+    </style>
+</head>
+<body>
+<div id="app" class="app-container"></div>
+<script>
+// Инициализация VK Bridge для работы внутри приложения ВКонтакте
+if (window.vkBridge) {
+    vkBridge.send('VKWebAppInit').catch(() => {});
+}
+
+// ВАШИ КОНТАКТЫ (Замените телефон на свой)
+const CONTACTS = {
+    phoneRaw: "79000000000",
+    phoneDisplay: "+7 (900) 000-00-00",
+    email: "ruslanhammer9@gmail.com"
+};
+
+// Умная загрузка картинок: сначала пробует .webp, если файл остался в .jpg — подставляет .jpg
+function imgTag(name, cls = "hero-img", alt = "") {
+    return `<img src="${name}.webp" onerror="if(!this.dataset.tried){this.dataset.tried=1;this.src='${name}.jpg';}" class="${cls}" alt="${alt}">`;
+}
+
+// Вибрация (использует нативный вибромотор ВК + стандартную вибрацию браузера)
+function triggerVibrate(type) {
+    try {
+        if (window.vkBridge) {
+            if (type === 'breath') vkBridge.send('VKWebAppTapticSelectionChanged').catch(() => {});
+            else vkBridge.send('VKWebAppTapticNotificationOccurred', { type: 'success' }).catch(() => {});
+        }
+        if (navigator.vibrate) {
+            if (type === 'breath') navigator.vibrate(70);
+            else if (type === 'round') navigator.vibrate([150, 100, 150]);
+            else navigator.vibrate([220, 120, 220, 120, 350]);
+        }
+    } catch (e) {}
+}
+
+const MODULES = [
+    { id: "TUNING", title: "Сонастройка и границы", subtitle: "Взгляд, доверие, принятие и пробуждение чувств", img: "bg_welcome_hero" },
+    { id: "BREATH", title: "Дыхание и энергия", subtitle: "Синхронизация ритмов и растворение зажимов", img: "header_breathwork" },
+    { id: "YOGA", title: "Парная йога и опора", subtitle: "Баланс, защита и телесная поддержка вдвоём", img: "pose_yab_yum_close" },
+    { id: "BODYWORK", title: "Глубокая телесная работа", subtitle: "Заземление, проработка блока и ритуалы заботы", img: "pose_foot_ritual_massage" }
+];
+
+const CHAKRAS = [
+    { num: 1, name: "Муладхара", sub: "Корневая чакра", color: "#D32F2F", el: "Красный • Стихия Земли", loc: "Основание позвоночника, крестец и таз.", resp: "Чувство защищённости, доверие миру и партнёру, опора в теле.", aff: ["Я спокойна и невредима.", "Я в полной безопасности в своём теле.", "Моё тело — мой надёжный, спокойный дом."] },
+    { num: 2, name: "Свадхистана", sub: "Сакральная чакра", color: "#F57C00", el: "Оранжевый • Стихия Воды", loc: "Низ живота (ниже пупка) и крестец.", resp: "Чувственность, нежность, способность радоваться и принимать тепло без вины.", aff: ["Я разрешаю себе чувствовать и принимать тепло без вины.", "Мои желания естественны и прекрасны."] },
+    { num: 3, name: "Манипура", sub: "Солнечное сплетение", color: "#FBC02D", el: "Жёлтый • Стихия Огня", loc: "Область солнечного сплетения.", resp: "Внутренняя сила, здоровые личные границы, спокойная уверенность.", aff: ["Я принимаю свою силу и уважаю границы себя и партнёра.", "Внутри меня горит спокойный свет уверенности."] },
+    { num: 4, name: "Анахата", sub: "Сердечная чакра", color: "#388E3C", el: "Зелёный • Стихия Воздуха", loc: "Центр грудной клетки, область сердца.", resp: "Безусловная любовь, нежность, эмпатия, принятие и прощение.", aff: ["Моё сердце открыто для любви, нежности и бережного контакта.", "Я легко отпускаю обиды и прошлые разочарования."] },
+    { num: 5, name: "Вишудха", sub: "Горловая чакра", color: "#0288D1", el: "Голубой • Стихия Эфира", loc: "Основание горла, шея.", resp: "Искренность, умение мягко говорить о своих чувствах и слышать партнёра.", aff: ["Я говорю о своих чувствах свободно, мягко и честно.", "Я умею слушать тишину и сердце близкого человека."] },
+    { num: 6, name: "Аджна", sub: "Третий глаз / Интуиция", color: "#303F9F", el: "Синий (индиго) • Свет", loc: "Центр лба, межбровье.", resp: "Ясность ума, интуитивное понимание друг друга с полувзгляда.", aff: ["Мой ум спокоен и ясен, я доверяю своей интуиции.", "Тишина внутри меня даёт ответы на все вопросы."] },
+    { num: 7, name: "Сахасрара", sub: "Коронная чакра", color: "#7B1FA2", el: "Фиолетовый и белый свет", loc: "Макушка головы.", resp: "Ощущение целостности, тихой радости и единства с близким человеком.", aff: ["Я чувствую глубокое единство с собой и миром.", "В каждом мгновении тишины есть покой и гармония."] }
+];
+  const PRACTICES = [
+    { id: 1, mod: "TUNING", title: "Взгляд «Душа в душу»", desc: "Тихая встреча без слов и масок — 5 минут непрерывного взгляда, возвращающих ощущение «я тебя вижу».", min: 5, mode: "STANDARD", img: "pose_eye_gazing", tech: "Сядьте напротив друг друга на коврик или диван, чтобы глаза были на одном уровне. Сделайте три глубоких вдоха и мягко сфокусируйтесь на левом глазу партнёра. В первые минуты возможна неловкость или смех — просто позвольте этому пройти, спокойно дыша. В конце закройте глаза и обнимитесь.", orig: "Восходит к йогической технике тратака и суфийским традициям. Прямой взгляд без социальной игры снимает защитный панцирь лица." },
+    { id: 2, mod: "TUNING", title: "Круг признания и восхищения", desc: "Практика, где один говорит тёплые слова признания, а второй учится принимать их с открытым сердцем.", min: 6, mode: "TWO_ROUNDS", img: "pose_half_lotus_hands", tech: "Сядьте лицом к лицу, возьмитесь за руки. Раунд 1 (3 мин): один партнёр говорит искренние слова благодарности и восхищения («Мне нравится, как ты...», «Я восхищаюсь...»). Второй молчит, смотрит в глаза и принимает слова, не споря и не отшучиваясь. По сигналу таймера поменяйтесь ролями.", orig: "В восточной традиции почитания партнёр воспринимается как отражение гармонии. Исцеляет привычку обесценивать себя." },
+    { id: 3, mod: "TUNING", title: "Колесо согласия: «Я хочу / Я дарю»", desc: "Бережное исследование желаний и границ через 4 коротких раунда осознанного прикосновения.", min: 12, mode: "FOUR_ROUNDS", img: "pose_wheel_of_consent", tech: "Таймер разделит время на 4 раунда по 3 минуты. Раунд 1 (Для тебя): А просит простое прикосновение (погладить волосы, шею, подержать руку), Б выполняет. Раунд 2 (От меня): Б спрашивает разрешения подарить прикосновение, которое приятно ему самому. Раунды 3–4: смена ролей.", orig: "Метод исследователя телесности Бетти Мартин. Учит ясно слышать свои желания и уважать границы." },
+    { id: 4, mod: "TUNING", title: "Пробуждение чувств", desc: "Отключите зрение и привычку всё контролировать — позвольте коже слышать каждое прикосновение заново.", min: 14, mode: "TWO_ROUNDS", img: "pose_blindfold_sensory", tech: "Один партнёр надевает мягкую повязку на глаза и расслабляется. Второй в течение 7 минут медленно касается лица, шеи, плеч и рук подушечками пальцев, тёплой ладонью или шёлковым платком. По двойному вибросигналу таймера снимите повязку и поменяйтесь ролями.", orig: "В кашмирском шиваизме отключение зрения переводит всё внимание мозга в тактильные рецепторы, обостряя чувствительность." },
+    { id: 5, mod: "BREATH", title: "Синхронизация сердечных центров", desc: "Тепло ладоней на груди и тихое присутствие, возвращающее чувство единства без единого слова.", min: 6, mode: "STANDARD", img: "pose_heart_sync", tech: "Сядьте близко лицом к лицу. Мужчина кладёт правую тёплую ладонь на центр грудной клетки женщины, женщина накрывает её своей левой рукой. Закройте глаза и чувствуйте тепло кожи, дыхание и тихий стук сердца. Через 2–3 минуты ритмы выровняются сами.", orig: "Контакт тёплой ладони с областью сердечного центра (Анахаты) стимулирует выработку окситоцина и снимает тревогу." },
+    { id: 6, mod: "BREATH", title: "Дыхание «Волна»", desc: "Укачивающий ритм дыхания, в котором вдох одного партнёра становится выдохом другого.", min: 6, mode: "BREATH_WAVE", img: "pose_breath_wave", tech: "Сядьте вплотную лицом к лицу или в объятии. Дышите в противофазе: пока один делает плавный вдох на 4 счёта, второй делает спокойный выдох. Вибро-таймер подаёт мягкий сигнал каждые 4 секунды, чтобы вы не считали в уме.", orig: "Дыхание в противофазе упоминается в даосских и тантрических практиках как способ создать единый энергетический контур." },
+    { id: 7, mod: "BREATH", title: "Танец ладоней на расстоянии", desc: "Почувствуйте тепло и плотность пространства между вашими руками без физического касания.", min: 8, mode: "TWO_ROUNDS", img: "pose_palm_energy_dance", tech: "Энергично потрите ладони 10 секунд, чтобы согреть их. Направьте ладони навстречу ладоням партнёра на расстоянии 3–5 см. С закрытыми глазами один партнёр медленно ведёт руки в воздухе, второй следует за теплом. Через 4 минуты смена ролей.", orig: "Развивает тонкую эмпатию, внимательность к микросигналам партнёра и контакт без давления." },
+    { id: 8, mod: "BREATH", title: "Совместное продышивание зажимов", desc: "Бережная помощь телу в тех зонах, где скопились усталость, стресс и мышечный панцирь.", min: 10, mode: "TWO_ROUNDS", img: "pose_breath_into_tension_1", tech: "Один партнёр находит зону напряжения в теле (плечи, между лопатками, поясница). Второй кладёт туда тёплую ладонь. На вдохе принимающий направляет воздух «под руку» партнёра, на выдохе расслабляет мышцы. Через 5 минут смена ролей.", orig: "Объединяет осознанное дыхание и телесно-ориентированную терапию для мягкого снятия мышечных зажимов." },
+    { id: 9, mod: "YOGA", title: "Поза Яб-Юм: Глубокое слияние", desc: "Классическая медитативная поза плотного объятия, объединяющая дыхание и сердцебиение.", min: 8, mode: "STANDARD", img: "pose_yab_yum_close", tech: "Мужчина садится со скрещенными ногами на коврик (при необходимости подложив подушку под таз). Женщина садится на его ноги лицом к лицу, обвивая корпус ногами. Соприкоснитесь грудными клетками и лбами, обнимите спину друг друга и дышите в едином тихом ритме.", orig: "В тибетской и индийской традициях образ Яб-Юм символизирует союз осознанного покоя и живой чувствующей энергии." },
+    { id: 10, mod: "YOGA", title: "Поза ребёнка с опорой: Вес и принятие", desc: "Эффект тёплого «кокона», который помогает нижнему партнёру полностью отпустить контроль и тревогу.", min: 7, mode: "STANDARD", img: "pose_child_support", tech: "Нижний партнёр опускается на колени, таз на пятках, лоб на коврике, руки расслаблены. Верхний бережно ложится сверху грудью на спину нижнего (оставляя часть веса на своих коленях и предплечьях, чтобы было комфортно дышать). Дышите глубоко и спокойно.", orig: "Мягкая весовая нагрузка работает как глубокое сенсорное заземление, выключая тревожный контроль ума." },
+    { id: 11, mod: "YOGA", title: "Поза ребёнка: Земля и поддержка", desc: "Практика, где мужчина становится устойчивой землёй, а женщина — источником тихого спокойствия.", min: 7, mode: "STANDARD", img: "pose_child_woman_sitting_1", tech: "Мужчина опускается на колени в позу ребёнка, опустив лоб на коврик. Девушка садится вертикально в области его крестца (опираясь коленями на коврик по бокам, чтобы не давить всем весом на поясницу) и кладёт тёплые ладони ему на лопатки.", orig: "Помогает мужчине на несколько минут сложить груз ответственности и принять поддерживающую энергию." },
+    { id: 12, mod: "YOGA", title: "Синхронный прогиб на доверие", desc: "Практика баланса «брать и давать», где равновесие пары держится на полном доверии.", min: 3, mode: "STANDARD", img: "pose_standing_backbend", tech: "Встаньте босиком на нескользящий коврик лицом к лицу: девушка ставит стопы поверх стоп мужчины, бёдра соприкасаются. Крепко возьмитесь за предплечья «в замок» и на выдохе медленно отклоните корпус назад, раскрывая грудные клетки и удерживая баланс.", orig: "Упражнение из парной акройоги: устоять можно только при взаимном доверии и честной опоре." },
+    { id: 13, mod: "YOGA", title: "Опора спина к спине", desc: "Тихая медитация спина к спине, возвращающая чувство надёжного тыла и поддержки.", min: 6, mode: "STANDARD", img: "pose_back_to_back", tech: "Сядьте на коврик спиной друг к другу, чтобы позвоночники и лопатки плотно соприкасались. Закройте глаза и представляйте, как на вдохе тепло поднимается вдоль ваших спин от копчика к макушке, а на выдохе стекает вниз.", orig: "Контакт вдоль позвоночника (Сушумны) даёт чувство безопасности без необходимости «держать лицо»." },
+    { id: 14, mod: "BODYWORK", title: "Глубокое заземление в наклоне стоя", desc: "Силовая телесная практика для сброса хронического напряжения в области таза и задней поверхности ног.", min: 6, mode: "STANDARD", img: "pose_forward_fold_massage_1", tech: "Девушка встаёт спиной вплотную к мужчине и уходит в глубокий наклон вперёд с прямыми ногами, расслабив спину и шею. Мужчина стоит вплотную позади в устойчивой стойке и сильными, глубокими движениями разминает её ягодичные мышцы 5–7 минут. Подъём плавный с присогнутыми коленями.", orig: "По телесной терапии В. Райха в области таза скапливается подавленный стресс; глубокая проработка даёт мгновенное заземление." },
+    { id: 15, mod: "BODYWORK", title: "Глубокое заземление в позе ребёнка", desc: "Глубокое расслабление на коврике, где нижний партнёр отпускает вес, а ведущий прорабатывает зажимы.", min: 6, mode: "STANDARD", img: "pose_child_glute_massage", tech: "Девушка опускается на коврик в позу ребёнка (лоб на коврике, таз на пятках). Мужчина располагается позади и сильными, основательными движениями разминает её ягодичные мышцы и крестец 5–7 минут, помогая телу сбросить спазм.", orig: "В позе ребёнка не нужно тратить силы на баланс, что позволяет полностью отпустить контроль головы." },
+    { id: 16, mod: "BODYWORK", title: "Звуковая медитация «ОМ»", desc: "Совместное звучание, создающее физическую вибрацию в грудной клетке и снимающее зажимы в горле.", min: 5, mode: "STANDARD", img: "pose_forehead_om", tech: "Сядьте лицом к лицу, мягко соприкоснитесь лбами и положите ладони друг другу на грудь или плечи. Сделайте вдох и на длинном выдохе в унисон тяните низкий звук «А-У-М», чувствуя вибрацию в груди. Повторите 7–10 раз, затем побудьте минуту в тишине.", orig: "В Нада-тантре низкое звучание стимулирует блуждающий нерв, замедляет пульс и гармонизирует пару." },
+       { id: 17, mod: "BODYWORK", title: "Ритуал омовения и массажа стоп и рук", desc: "Тихий ритуал заботы и почитания, возвращающий из суеты мыслей в живое тело.", min: 10, mode: "TWO_ROUNDS", img: "pose_foot_ritual_massage", tech: "Приготовьте тёплое масло и полотенце. Один партнёр удобно садится и закрывает глаза. Второй неспешно массирует его стопы (свод, пятку, каждый пальчик), а затем переходит к кистям рук, мягко разминая ладони и пальцы с полным вниманием. По сигналу таймера смена ролей.", orig: "В индийской традиции Пада-пуджа и аюрведе массаж стоп и ладоней глубоко заземляет и наполняет отношения нежностью без слов." }
+];
+
+let state = {
+    view: "HOME",
+    modId: null,
+    pracId: null,
+    tab: "TECH",
+    chakraIdx: 0,
+    secLeft: 0,
+    totalSec: 0,
+    running: false,
+    finished: false,
+    timerInterval: null
+};
+
+function stopTimer() {
+    if (state.timerInterval) clearInterval(state.timerInterval);
+    state.timerInterval = null;
+    state.running = false;
+}
+
+function goHome() { stopTimer(); state.view = "HOME"; render(); window.scrollTo(0,0); }
+function openModule(id) { stopTimer(); state.view = "MODULE"; state.modId = id; render(); window.scrollTo(0,0); }
+function openPractice(id) {
+    stopTimer();
+    const p = PRACTICES.find(x => x.id === id);
+    state.view = "PRACTICE";
+    state.pracId = id;
+    state.tab = "TECH";
+    state.totalSec = p.min * 60;
+    state.secLeft = p.min * 60;
+    state.finished = false;
+    render();
+    window.scrollTo(0,0);
+}
+function openChakras() { stopTimer(); state.view = "CHAKRAS"; render(); window.scrollTo(0,0); }
+function openHistory() { stopTimer(); state.view = "HISTORY"; render(); window.scrollTo(0,0); }
+function openMaster() { stopTimer(); state.view = "MASTER"; render(); window.scrollTo(0,0); }
+
+function toggleTimer() {
+    const p = PRACTICES.find(x => x.id === state.pracId);
+    if (state.finished) {
+        state.secLeft = state.totalSec;
+        state.finished = false;
+    }
+    if (state.running) {
+        stopTimer();
+        render();
+    } else {
+        state.running = true;
+        render();
+        state.timerInterval = setInterval(() => {
+            if (state.secLeft > 0) {
+                state.secLeft--;
+                const elapsed = state.totalSec - state.secLeft;
+                if (state.secLeft > 0) {
+                    if (p.mode === "BREATH_WAVE" && elapsed % 4 === 0) triggerVibrate('breath');
+                    if (p.mode === "TWO_ROUNDS" && elapsed === Math.floor(state.totalSec / 2)) triggerVibrate('round');
+                    if (p.mode === "FOUR_ROUNDS" && elapsed % Math.floor(state.totalSec / 4) === 0) triggerVibrate('round');
+                }
+                if (state.secLeft === 0) {
+                    stopTimer();
+                    state.finished = true;
+                    triggerVibrate('finish');
+                }
+                render();
+            }
+        }, 1000);
+    }
+}
+
+function resetTimer() {
+    stopTimer();
+    state.secLeft = state.totalSec;
+    state.finished = false;
+    render();
+}
+
+function copyPhone() {
+    navigator.clipboard.writeText(CONTACTS.phoneRaw).then(() => {
+        alert("Номер WhatsApp скопирован: " + CONTACTS.phoneDisplay);
+    }).catch(() => {
+        alert("Номер WhatsApp: " + CONTACTS.phoneDisplay);
+    });
+}
+
+function render() {
+    const app = document.getElementById("app");
+    if (state.view === "HOME") {
+        app.innerHTML = `
+            <div style="padding: 8px 4px 14px;">
+                <h1 style="font-size: 28px; font-weight: 800;">Нить</h1>
+                <p style="font-size: 14px; color: var(--text-muted);">Парная йога, дыхание и медитации для двоих</p>
+            </div>
+            <div class="master-banner" onclick="openMaster()">
+                ${imgTag("ruslan_avatar", "master-avatar", "Руслан")}
+                <div>
+                    <div style="font-weight: 700; font-size: 16px;">Мастер тантры Руслан</div>
+                    <div style="font-size: 13px; color: var(--text-muted);">Индивидуальные практики в Москве и ретриты →</div>
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="info-tile" onclick="openHistory()">
+                    <h4>О методе и истоках</h4>
+                    <p>История тантры без мифов</p>
+                </div>
+                <div class="info-tile" onclick="openChakras()">
+                    <h4>Карта 7 чакр</h4>
+                    <p>Энергия и аффирмации</p>
+                </div>
+            </div>
+            <h3 style="font-size: 18px; margin-bottom: 12px;">Модули парных практик</h3>
+            ${MODULES.map(m => {
+                const cnt = PRACTICES.filter(p => p.mod === m.id).length;
+                return `
+                <div class="card" onclick="openModule('${m.id}')">
+                    <div class="hero-img-wrap">
+                        ${imgTag(m.img, "hero-img", m.title)}
+                        <span class="badge-count">${cnt} практик</span>
+                        <div class="hero-overlay"><div class="hero-title">${m.title}</div></div>
+                    </div>
+                    <div class="card-body" style="font-size: 14px; color: var(--text-muted);">${m.subtitle}</div>
+                </div>`;
+            }).join("")}
+        `;
+    } else if (state.view === "MODULE") {
+        const mod = MODULES.find(m => m.id === state.modId);
+        const list = PRACTICES.filter(p => p.mod === state.modId);
+        app.innerHTML = `
+            <div class="top-bar">
+                <button class="back-btn" onclick="goHome()">←</button>
+                <div class="top-title">${mod.title}</div>
+            </div>
+            ${list.map(p => `
+                <div class="card" onclick="openPractice(${p.id})">
+                    <div class="hero-img-wrap" style="height: 180px;">
+                        ${imgTag(p.img, "hero-img", p.title)}
+                        <span class="badge-count">${p.min} мин</span>
+                    </div>
+                    <div class="card-body">
+                        <div style="font-weight: 700; font-size: 17px; margin-bottom: 6px;">${p.title}</div>
+                        <div style="font-size: 14px; color: var(--text-muted);">${p.desc}</div>
+                    </div>
+                </div>
+            `).join("")}
+        `;
+    } else if (state.view === "PRACTICE") {
+        const p = PRACTICES.find(x => x.id === state.pracId);
+        const mins = String(Math.floor(state.secLeft / 60)).padStart(2, '0');
+        const secs = String(state.secLeft % 60).padStart(2, '0');
+        let hint = "Мягкий вибросигнал по завершении практики";
+        if (state.finished) hint = "Практика завершена. Побудьте в тишине...";
+        else if (p.mode === "BREATH_WAVE") hint = "Вибросигнал каждые 4 сек (смена вдоха и выдоха)";
+        else if (p.mode === "TWO_ROUNDS") hint = "2 равных раунда с вибросигналом смены ролей";
+        else if (p.mode === "FOUR_ROUNDS") hint = "4 равных раунда (Колесо согласия)";
+
+        app.innerHTML = `
+            <div class="top-bar">
+                <button class="back-btn" onclick="openModule('${p.mod}')">←</button>
+                <div class="top-title">Практика</div>
+            </div>
+            <div style="border-radius: 20px; overflow: hidden; height: 220px; margin-bottom: 14px;">
+                ${imgTag(p.img, "hero-img", p.title)}
+            </div>
+            <h2 style="font-size: 21px;">${p.title}</h2>
+            <div class="timer-box">
+                <div style="font-size: 13px; color: var(--text-muted); font-weight: 600;">Таймер практики</div>
+                <div class="timer-digits">${mins}:${secs}</div>
+                <div class="timer-hint">${hint}</div>
+                <div style="display: flex; gap: 10px; justify-content: center;">
+                    <button class="btn-primary" onclick="toggleTimer()">
+                        ${state.running ? "Пауза" : (state.finished ? "Повторить" : "Начать")}
+                    </button>
+                    ${(state.secLeft < state.totalSec || state.finished) ? `<button class="btn-outline" onclick="resetTimer()">Сброс</button>` : ""}
+                </div>
+            </div>
+            <div class="tabs">
+                <button class="tab-btn ${state.tab === 'TECH' ? 'active' : ''}" onclick="state.tab='TECH';render();">Техника выполнения</button>
+                <button class="tab-btn ${state.tab === 'ORIG' ? 'active' : ''}" onclick="state.tab='ORIG';render();">Истоки и смысл</button>
+            </div>
+            <div class="card card-static">
+                <div class="card-body text-pre">${state.tab === 'TECH' ? p.tech : p.orig}</div>
+            </div>
+        `;
+    } else if (state.view === "CHAKRAS") {
+        const c = CHAKRAS[state.chakraIdx];
+        app.innerHTML = `
+            <div class="top-bar">
+                <button class="back-btn" onclick="goHome()">←</button>
+                <div class="top-title">Карта 7 чакр</div>
+            </div>
+            <div style="border-radius: 20px; overflow: hidden; height: 300px; margin-bottom: 14px;">
+                ${imgTag("chakra_map_woman", "hero-img", "Карта 7 чакр")}
+            </div>
+            <div class="chakra-chips">
+                ${CHAKRAS.map((item, idx) => `
+                    <div class="chakra-chip"
+                         style="border-color:${item.color}; background:${state.chakraIdx === idx ? item.color : '#FFF'}; color:${state.chakraIdx === idx ? '#FFF' : '#2D221E'};"
+                         onclick="state.chakraIdx=${idx};render();">
+                        ${item.num}. ${item.name}
+                    </div>
+                `).join("")}
+            </div>
+            <div class="card card-static">
+                <div class="card-body">
+                    <h2 style="color:${c.color}; margin-bottom: 4px;">${c.num}. ${c.name}</h2>
+                                        <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 14px;">${c.sub} • ${c.el}</div>
+                    <p style="margin-bottom: 10px;"><strong>Где находится:</strong> ${c.loc}</p>
+                    <p style="margin-bottom: 14px;"><strong>За что отвечает:</strong> ${c.resp}</p>
+                    <div style="background: ${c.color}15; padding: 14px; border-radius: 14px;">
+                        <div style="font-weight: 700; margin-bottom: 6px;">Аффирмации:</div>
+                        ${c.aff.map(a => `<p style="font-style: italic; font-size: 14px; margin-bottom: 4px;">• «${a}»</p>`).join("")}
+                    </div>
+                </div>
+            </div>
+        `;
+    } else if (state.view === "HISTORY") {
+        app.innerHTML = `
+            <div class="top-bar">
+                <button class="back-btn" onclick="goHome()">←</button>
+                <div class="top-title">О методе и истоках</div>
+            </div>
+            <div style="border-radius: 20px; overflow: hidden; height: 210px; margin-bottom: 14px;">
+                ${imgTag("header_tantra_origins_1", "hero-img", "История тантры")}
+            </div>
+            <div class="card card-static">
+                <div class="card-body text-pre"><strong>Что такое тантра простыми словами</strong>
+Слово «тантра» в переводе с санскрита означает «нить», «ткань» или «сплетение». Согласно древней традиции, это учение родилось несколько тысяч лет назад из доверительного диалога любящих — Шивы (осознанного присутствия) и Шакти (живой, чувствующей энергии).
+
+<strong>Возрождение в XX веке</strong>
+Тантра — это не религия, а язык тела и искреннего внимания. В XIX веке из-за строгой викторианской морали учение обросло мифами, а в XX веке философ Ошо очистил древние техники от сложных ритуалов и соединил их с психологией, вернув современному человеку способ слышать себя и партнёра.</div>
+            </div>
+        `;
+    } else if (state.view === "MASTER") {
+        app.innerHTML = `
+            <div class="top-bar">
+                <button class="back-btn" onclick="goHome()">←</button>
+                <div class="top-title">О мастере</div>
+            </div>
+            <div style="text-align:center; margin-bottom: 16px;">
+                ${imgTag("ruslan_avatar", "master-avatar", "Руслан")}
+                <h2 style="margin-top: 8px;">Мастер тантры Руслан</h2>
+                <p style="font-size: 13px; color: var(--text-muted);">Телесно-ориентированные практики • Ретриты</p>
+            </div>
+            <div class="card card-static">
+                <div class="card-body text-pre">Привет. Меня зовут Руслан, я мастер тантры и специалист по телесно-ориентированным практикам. Я создал «Нить» полностью бесплатным, чтобы у каждой пары был доступ к бережным инструментам сближения.
+
+<strong>Индивидуальные практики (Москва и область):</strong>
+Для женщин в Москве и Подмосковье я провожу индивидуальные очные сессии и глубокий тантрический массаж, помогающий восстановить ресурс и отпустить стресс.
+
+<strong>Тантрические ретриты:</strong>
+Организую выездные ретриты на природе для глубокой перезагрузки вдали от городской суеты.</div>
+            </div>
+            <h3 style="font-size: 17px; margin: 14px 0 8px;">Сертификаты квалификации</h3>
+            <div class="cert-grid">
+                ${imgTag("ruslan_cert_tantra", "cert-img", "Сертификат тантры")}
+                ${imgTag("ruslan_cert_kundalini", "cert-img", "Сертификат кундалини")}
+            </div>
+            <div style="background: var(--terracotta-soft); padding: 16px; border-radius: 18px; margin-top: 14px;">
+                <h3 style="margin-bottom: 8px;">Связаться со мной</h3>
+                <a href="whatsapp://send?phone=${CONTACTS.phoneRaw}" class="btn-wa">Написать в WhatsApp</a>
+                <button class="btn-copy" onclick="copyPhone()">Скопировать WhatsApp: ${CONTACTS.phoneDisplay}</button>
+                <a href="mailto:${CONTACTS.email}" class="btn-copy" style="text-align:center; text-decoration:none; color:var(--terracotta);">Написать на почту</a>
+            </div>
+        `;
+    }
+}
+
+render();
+</script>
+</body>
+</html>
