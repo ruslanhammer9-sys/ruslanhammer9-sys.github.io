@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Нить: парная йога и медитации</title>
     <!-- Подключаем официальную библиотеку VK Bridge для работы внутри ВКонтакте -->
-    <script src="https://unpkg.com"></script>
     <style>
         :root {
             --bg-cream: #FAF6F0;
@@ -68,8 +67,9 @@
         .info-tile p { font-size: 12px; color: var(--text-muted); }
 
         /* Модули и практики */
-        .hero-img-wrap { position: relative; width: 100%; }
-        .hero-img { width: 100%; height: auto; display: block; }
+        .hero-img-wrap { position: relative !important; height: auto !important; width: 100% !important; }
+        .hero-img { width: 100% !important; height: auto !important; object-fit: contain !important; display: block !important; }
+        div[style*="height: 220px"], div[style*="height: 300px"], div[style*="height: 210px"] { height: auto !important; }
         .hero-overlay {
             position: absolute; inset: 0;
             background: linear-gradient(transparent 35%, rgba(28, 20, 17, 0.8));
