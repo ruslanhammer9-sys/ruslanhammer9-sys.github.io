@@ -5,6 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Нить: парная йога и медитации</title>
     <!-- Подключаем официальную библиотеку VK Bridge для работы внутри ВКонтакте -->
+        <script src="./browser.min.js"></script>
+    <script>
+        if (window.vkBridge) {
+            window.vkBridge.send('VKWebAppInit', {});
+        }
+    </script>
     <style>
         :root {
             --bg-cream: #FAF6F0;
